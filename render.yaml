@@ -1,0 +1,35 @@
+# Render Blueprint: deploys the API (web service) and the React app (static site).
+# After the first deploy, set the env vars marked sync:false in the Render dashboard.
+services:
+  - type: web
+    name: school-management-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        sync: false # e.g. https://school-management-web.onrender.com
+
+  - type: web
+    name: school-management-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false # e.g. https://school-management-api.onrender.com/api
